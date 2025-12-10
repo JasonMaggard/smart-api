@@ -94,7 +94,7 @@ export class ReflectionService implements OnModuleInit {
 
         // Normalize full path
         const routePart = Array.isArray(routePath) ? routePath[0] : routePath || '';
-        const fullPath = `/${controllerPath}/${routePart}`.replace(/\/+/g, '/').replace(/\/+$/, '');
+        const fullPath = `/${controllerPath}/${routePart}`.replace(/\/+/g, '/').replace(/(?!^)\/$/, '');
 
         // Extract handler source code
         let handlerSource: string | undefined;
