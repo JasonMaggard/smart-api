@@ -39,6 +39,11 @@ export class LLMService {
    */
   async generateDocumentation(endpoint: EndpointMetadata): Promise<DocumentationResult> {
     const cacheKey = this.cacheService.getCacheKey(endpoint.method, endpoint.path);
+    const model = this.configService.get<string>('MODEL');
+    if (!model) {
+      throw new Error('MODEL not configured');
+    }
+    
 
     // Check cache first
     const cached = await this.cacheService.get(cacheKey);
@@ -51,7 +56,7 @@ export class LLMService {
 
     try {
       const message = await this.client.messages.create({
-        model: 'claude-haiku-4-5-20251001',
+        model: model,
         max_tokens: 1024,
         messages: [
           {
@@ -67,7 +72,7 @@ export class LLMService {
         description: responseText,
         examples: {},
         tokenCount: message.usage.input_tokens + message.usage.output_tokens,
-        model: 'claude-haiku-4-5-20251001',
+        model: model,
       };
 
       // Cache result for 24 hours
