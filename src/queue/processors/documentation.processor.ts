@@ -22,6 +22,7 @@ export class DocumentationProcessor {
         method: metadata.method,
         parameters: metadata.parameters ?? undefined,
         responseType: metadata.responseType ?? undefined,
+        handlerSource: metadata.handlerSource,
       };
 
       // Generate documentation via LLM
@@ -29,7 +30,7 @@ export class DocumentationProcessor {
 
       // Map and persist
       const payload = {
-        endpoint_path: metadata.path,
+        endpoint_path: metadata.fullPath,
         http_method: metadata.method,
         description: result.description || null,
         parameters: result.parameters || null,
@@ -39,7 +40,7 @@ export class DocumentationProcessor {
         token_count: result.tokenCount || null,
       } as any;
 
-      const existing = await this.docsService.findByEndpoint(metadata.path, metadata.method);
+      const existing = await this.docsService.findByEndpoint(metadata.fullPath, metadata.method);
       if (existing) {
         await this.docsService.update(existing.id, payload);
       } else {

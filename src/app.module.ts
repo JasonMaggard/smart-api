@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bull';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { HealthController } from './health.controller';
 import { DatabaseModule } from './database/database.module';
 import { ApiModule } from './api/api.module';
@@ -31,7 +29,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
     QueueModule,
     AnalyticsModule,
   ],
-  controllers: [AppController, HealthController],
-  providers: [AppService],
+  controllers: [HealthController],
+  providers: [],
 })
 export class AppModule {}

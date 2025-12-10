@@ -9,6 +9,7 @@ export interface EndpointMetadata {
   method: string;
   parameters?: Record<string, any>;
   responseType?: string;
+  handlerSource?: string;
 }
 
 export interface DocumentationResult {
@@ -46,7 +47,7 @@ export class LLMService {
     }
 
     // Build prompt
-    const prompt = buildDocPrompt({ path: endpoint.path, method: endpoint.method, parameters: endpoint.parameters, responseType: endpoint.responseType });
+    const prompt = buildDocPrompt({ path: endpoint.path, method: endpoint.method, parameters: endpoint.parameters, responseType: endpoint.responseType, handlerSource: endpoint.handlerSource });
 
     try {
       const message = await this.client.messages.create({

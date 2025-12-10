@@ -15,6 +15,7 @@ export interface EndpointMetadata {
   bodySchema?: Record<string, any> | null;
   returnType?: string;
   rawMetadata?: Record<string, any>;
+  handlerSource?: string;
 }
 
 @Injectable()
@@ -95,6 +96,14 @@ export class ReflectionService implements OnModuleInit {
         const routePart = Array.isArray(routePath) ? routePath[0] : routePath || '';
         const fullPath = `/${controllerPath}/${routePart}`.replace(/\/+/g, '/');
 
+        // Extract handler source code
+        let handlerSource: string | undefined;
+        try {
+          handlerSource = handler.toString();
+        } catch (e) {
+          handlerSource = undefined;
+        }
+
         console.log(`Endpoint: ${fullPath}, method: ${method}`);
 
         endpoints.push({
@@ -108,6 +117,7 @@ export class ReflectionService implements OnModuleInit {
           parameters: bodySchema || null,
           returnType: (returnType && returnType.name) || 'unknown',
           rawMetadata,
+          handlerSource,
         });
       }
     }

@@ -68,10 +68,12 @@ export class DocsController {
         endpointId,
         metadata: {
           path: ep.path,
+          fullPath: ep.fullPath,
           method: ep.method,
           parameters: ep.parameters ?? undefined,
           responseType: ep.returnType ?? undefined,
           decorators: ep.rawMetadata ?? {},
+          handlerSource: ep.handlerSource,
         },
       };
       return this.docQueue!.add('generate', data);
@@ -98,7 +100,7 @@ export class DocsController {
     const md = (await this.reflectionService.extractEndpointMetadata()).find((e) => e.path === path && e.method === method);
 
     const endpointMeta: EndpointMetadata = md
-      ? { path: md.path, method: md.method, parameters: md.parameters ?? undefined, responseType: md.returnType ?? undefined }
+      ? { path: md.path, method: md.method, parameters: md.parameters ?? undefined, responseType: md.returnType ?? undefined, handlerSource: md.handlerSource }
       : { path, method };
 
     if (!this.llmService) {
@@ -109,7 +111,7 @@ export class DocsController {
 
     // map result into Documentation entity fields
     const payload = {
-      endpoint_path: path,
+      endpoint_path: md?.fullPath || path,
       http_method: method,
       description: result.description || null,
       parameters: result.parameters || null,
@@ -120,10 +122,10 @@ export class DocsController {
     } as any;
 
     // persist (create or update)
-    const existing = await this.docsService.findByEndpoint(path, method);
+    const existing = await this.docsService.findByEndpoint(md?.fullPath || path, method);
     if (existing) {
       await this.docsService.update(existing.id, payload);
-      const updated = await this.docsService.findByEndpoint(path, method);
+      const updated = await this.docsService.findByEndpoint(md?.fullPath || path, method);
       return { message: 'Updated documentation', doc: updated };
     }
 
