@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Anthropic from '@anthropic-ai/sdk';
 import { LLMCacheService } from './cache/llm-cache.service';
+import { buildDocPrompt } from './prompts/doc-generation.prompt';
 
 export interface EndpointMetadata {
   path: string;
@@ -45,11 +46,11 @@ export class LLMService {
     }
 
     // Build prompt
-    const prompt = this.buildPrompt(endpoint);
+    const prompt = buildDocPrompt({ path: endpoint.path, method: endpoint.method, parameters: endpoint.parameters, responseType: endpoint.responseType });
 
     try {
       const message = await this.client.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-haiku-4-5-20251001',
         max_tokens: 1024,
         messages: [
           {
@@ -65,7 +66,7 @@ export class LLMService {
         description: responseText,
         examples: {},
         tokenCount: message.usage.input_tokens + message.usage.output_tokens,
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-haiku-4-5-20251001',
       };
 
       // Cache result for 24 hours
@@ -81,27 +82,8 @@ export class LLMService {
   /**
    * Build prompt for documentation generation
    */
+  // kept for backwards-compat / tests if needed
   private buildPrompt(endpoint: EndpointMetadata): string {
-    return `Generate API documentation for this endpoint in JSON format:
-
-Path: ${endpoint.path}
-Method: ${endpoint.method}
-Parameters: ${JSON.stringify(endpoint.parameters || {})}
-Response Type: ${endpoint.responseType || 'unknown'}
-
-Provide:
-1. A clear, concise description (2-3 sentences)
-2. Parameter explanations (if any)
-3. Usage notes and important details
-4. Example request/response
-
-Format your response as valid JSON with these fields:
-- description: string
-- parameters: object (optional, field names as keys, descriptions as values)
-- usageNotes: string (optional)
-- exampleRequest: string (optional)
-- exampleResponse: string (optional)
-
-Return ONLY valid JSON, no markdown formatting.`;
+    return buildDocPrompt({ path: endpoint.path, method: endpoint.method, parameters: endpoint.parameters, responseType: endpoint.responseType });
   }
 }

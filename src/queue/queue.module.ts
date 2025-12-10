@@ -1,6 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { BullModule } from '@nestjs/bull';
 import { DocumentationProcessor } from './processors/documentation.processor';
+import { DocsModule } from '../docs/docs.module';
+import { LLMModule } from '../llm/llm.module';
 
 @Module({
   imports: [
@@ -15,6 +17,8 @@ import { DocumentationProcessor } from './processors/documentation.processor';
         removeOnComplete: true,
       },
     }),
+    forwardRef(() => DocsModule),
+    LLMModule,
   ],
   providers: [DocumentationProcessor],
   exports: [BullModule],
